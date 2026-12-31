@@ -7,3 +7,8 @@
 Dates use YYYY-MM-DD. Times use HUAWEI_TZ and include their UTC offset. Compare instants in UTC, especially during clock changes. Intervals include their start and exclude their end. Only consecutive identical stages are merged. SpO2 values are interval averages in percent. Gaps do not imply normal oxygen levels or wakefulness.
 
 Each tool returns JSON. Read rows according to columns. Pass next_page as page until null. Counts refer to the full window. sample_count counts unique valid samples before merging. skipped counts unsupported or malformed points in the source batch, which includes adjacent days. overlaps flags temporal collisions. Data is fetched on demand from the account, without device filtering. No interpolation or local health data archive is used.
+
+Older clients can still call `get_oscar_night` in this fork. It is a read-only
+alias of `get_sleep_night` with the same arguments and pagination. If you use
+`HUAWEI_ENABLED_TOOLS`, allow the names your clients call. Restart long-running
+MCP clients after updating them so they pick up the current tool name.

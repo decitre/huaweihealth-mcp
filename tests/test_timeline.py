@@ -78,3 +78,18 @@ def test_dynamic_pulse_only():
                   {"key": "DATA_POINT_NEW_REST_HEARTRATE", "value": "60.0",
                    "startTime": LO, "endTime": LO + 60000})
     assert t.points(pts, "pulse", (LO, HI)) == ([(LO, LO + 60000, 71)], 0)
+
+
+async def test_legacy_night_name_matches_current_tool_on_each_page(monkeypatch):
+    async def fetch(a, b, type_id):
+        if type_id == 9:
+            return payload(point(LO, "DEEP"))
+        return payload(*(point(LO + i * 60000) for i in range(301)))
+
+    monkeypatch.setattr(server, "TZ", TZ)
+    monkeypatch.setattr(server.client, "health_data", fetch)
+    for page in (1, 2):
+        args = {"night_date": str(DAY), "page": page}
+        current = await server.mcp.call_tool("get_sleep_night", args)
+        legacy = await server.mcp.call_tool("get_oscar_night", args)
+        assert current == legacy

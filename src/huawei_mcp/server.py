@@ -200,6 +200,16 @@ async def get_sleep_night(night_date: str, page: int = 1) -> str:
     return await _timeline(night_date, ("sleep", "spo2"), True, page)
 
 
+# A long-lived sleep-analysis process can still request the pre-rename
+# name when it starts a new Huawei subprocess. Keep one implementation.
+mcp.add_tool(
+    get_sleep_night,
+    name="get_oscar_night",
+    description="Compatibility alias for get_sleep_night. Prefer get_sleep_night for new clients.",
+    annotations=READ_ONLY,
+)
+
+
 @mcp.tool(annotations=READ_ONLY)
 async def get_workouts(start_date: str, end_date: str, min_minutes: int = 3) -> str:
     """Workouts recorded by the Huawei device or phone (running, cycling, swimming, hill, stairs, other):
